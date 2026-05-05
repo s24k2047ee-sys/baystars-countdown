@@ -2,7 +2,7 @@
 // 1. 今後の試合予定リスト
 // ============================================
 const gamesList = [
-    { opponent: "vs 阪神タイガース", stadium: "📍 横浜スタジアム", date: "2026-05-10T18:00:00+09:00" },
+    { opponent: "vs 阪神タイガース", stadium: "📍 横浜スタジアム", date: "2026-05-8T18:00:00+09:00" },
     { opponent: "vs 読売ジャイアンツ", stadium: "📍 東京ドーム", date: "2026-05-15T18:00:00+09:00" },
     { opponent: "vs 広島東洋カープ", stadium: "📍 横浜スタジアム", date: "2026-05-20T14:00:00+09:00" },
     { opponent: "vs 東京ヤクルトスワローズ", stadium: "📍 神宮球場", date: "2026-05-25T18:00:00+09:00" }
@@ -13,15 +13,15 @@ let nextGameTargetDate = null;
 function updateNextGameInfo() {
     const now = new Date().getTime();
     const upcomingGames = gamesList.filter(game => new Date(game.date).getTime() > now);
-    
+
     if (upcomingGames.length > 0) {
-        const nextGame = upcomingGames[0]; 
+        const nextGame = upcomingGames[0];
         nextGameTargetDate = new Date(nextGame.date).getTime();
-        
+
         const d = new Date(nextGame.date);
         const days = ['日', '月', '火', '水', '木', '金', '土'];
         const formattedDate = `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')} (${days[d.getDay()]}) ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')} PLAY BALL`;
-        
+
         document.getElementById('game-opponent').innerText = nextGame.opponent;
         document.getElementById('game-stadium').innerText = nextGame.stadium;
         document.getElementById('game-datetime').innerText = formattedDate;
@@ -69,7 +69,7 @@ let activeTicketBatch = null;
 // 最も近いチケット発売情報（バッチ）を探してセットする機能
 function updateNextTicketInfo() {
     const now = new Date().getTime();
-    
+
     // 「そのバッチの一番最後の発売日（キッズ枠/一般）」がまだ過ぎていないバッチを探す
     const upcomingBatches = ticketBatches.filter(batch => {
         const lastRelease = batch.releases[batch.releases.length - 1];
@@ -82,13 +82,13 @@ function updateNextTicketInfo() {
     if (upcomingBatches.length > 0) {
         activeTicketBatch = upcomingBatches[0]; // 一番近い未来のバッチ
         if (titleEl) titleEl.innerText = `${activeTicketBatch.title} カウントダウン`;
-        
+
         // HTML要素をリセットして再生成
         grid.innerHTML = '';
         activeTicketBatch.releases.forEach((ticket, index) => {
             const dateObj = new Date(ticket.date);
             const formattedDate = `${dateObj.getFullYear()}.${String(dateObj.getMonth() + 1).padStart(2, '0')}.${String(dateObj.getDate()).padStart(2, '0')} ${String(dateObj.getHours()).padStart(2, '0')}:${String(dateObj.getMinutes()).padStart(2, '0')}`;
-            
+
             const card = document.createElement('div');
             card.classList.add('ticket-card');
             card.innerHTML = `
@@ -132,24 +132,24 @@ function updateNextTicketInfo() {
 
 function initStars() {
     const container = document.getElementById('stars-container');
-    const starCount = 50; 
+    const starCount = 50;
 
     for (let i = 0; i < starCount; i++) {
         const star = document.createElement('div');
         star.classList.add('star');
-        
+
         const size = Math.random() * 3 + 1;
         const left = Math.random() * 100;
         const durationTwinkle = Math.random() * 3 + 1;
         const durationFloat = Math.random() * 20 + 10;
         const delay = Math.random() * 10;
-        
+
         star.style.width = `${size}px`;
         star.style.height = `${size}px`;
         star.style.left = `${left}%`;
         star.style.animationDuration = `${durationTwinkle}s, ${durationFloat}s`;
         star.style.animationDelay = `${delay}s, ${delay}s`;
-        
+
         container.appendChild(star);
     }
 }
@@ -175,7 +175,7 @@ function updateTimers() {
     if (activeTicketBatch) {
         // 現在のバッチの「一番最後（一般発売など）の期限」が過ぎたかチェック
         const lastReleaseTime = new Date(activeTicketBatch.releases[activeTicketBatch.releases.length - 1].date).getTime();
-        
+
         if (lastReleaseTime - now < 0) {
             // すべてのランクの発売が終了したら、次の月の情報へ丸ごと切り替える！
             updateNextTicketInfo();
@@ -220,9 +220,9 @@ function updateCountdown(target, now, daysId, hoursId, minsId, secsId) {
 
 // 初期化処理
 document.addEventListener('DOMContentLoaded', () => {
-    initStars();           
+    initStars();
     updateNextGameInfo();   // 初回の試合情報をセット
     updateNextTicketInfo(); // 初回のチケット情報をセット
-    updateTimers();        
-    setInterval(updateTimers, 1000); 
+    updateTimers();
+    setInterval(updateTimers, 1000);
 });
